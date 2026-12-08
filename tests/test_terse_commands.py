@@ -772,3 +772,18 @@ def test_absolute_path_target_under_the_root(two_index_graph, cmd):
     assert code == terse.EXIT_OK, err
     expected = ["web/ax.ts:1"] if cmd == "importers" else ["web/x/index.ts:1", "X"]
     assert out.split() == expected
+
+
+def test_drive_letter_importers_and_outline_targets_ignore_case(two_index_graph):
+    # A Windows path target is case-insensitive, like a drive-letter FILE qualifier.
+    raw = json.loads(Path(two_index_graph).read_text(encoding="utf-8"))
+    graph = terse.TerseGraph(raw, Path("C:/proj"))
+    out, err = io.StringIO(), io.StringIO()
+    assert terse.cmd_importers(graph, "C:\\Proj\\Web\\X\\Index.ts", out, err) == terse.EXIT_OK
+    assert out.getvalue().split() == ["web/ax.ts:1"]
+    out, err = io.StringIO(), io.StringIO()
+    assert terse.cmd_outline(graph, "c:/PROJ/web/Y/INDEX.TS", out, err) == terse.EXIT_OK
+    assert "web/y/index.ts" in out.getvalue() and "web/x" not in out.getvalue()
+    # A relative path keeps exact casing.
+    assert terse.cmd_importers(graph, "Web/X/index.ts", io.StringIO(), io.StringIO()) \
+        == terse.EXIT_NOT_FOUND

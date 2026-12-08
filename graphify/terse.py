@@ -689,7 +689,9 @@ def cmd_importers(graph: TerseGraph, target: str, out, err) -> int:
         target_path = _qualifier_path(graph.root, target)
         target_ids = {
             nid for nid, n in graph.nodes.items()
-            if _path_matches(str(n.get("source_file") or ""), target_path)
+            if _path_matches(
+                str(n.get("source_file") or ""), target_path, bool(_DRIVE_RE.match(target))
+            )
         }
     else:
         bn = _basename(target)
@@ -777,7 +779,9 @@ def cmd_outline(graph: TerseGraph, target: str, out, err) -> int:
         source_files = {
             str(n.get("source_file") or "")
             for n in graph.nodes.values()
-            if _path_matches(str(n.get("source_file") or ""), target_path)
+            if _path_matches(
+                str(n.get("source_file") or ""), target_path, bool(_DRIVE_RE.match(target))
+            )
         }
         if not source_files:
             print(f"not found: no file matching '{target}'", file=err)
